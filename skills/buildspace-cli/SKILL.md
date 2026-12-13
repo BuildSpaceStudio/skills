@@ -406,6 +406,7 @@ Full reference: `https://docs.buildspace.studio/docs/storage/standalone-buckets`
 ```bash
 buildspace pages publish index.html                              # first run prompts you to claim a handle
 buildspace pages publish report.html --visibility login --open   # public | login | org | private (default: private)
+buildspace pages publish notes.html --visibility private --password my-agent-pw  # optional password (non-public only)
 ```
 
 Publishing is idempotent by content — republishing unchanged bytes reports `already published (vN)` instead of creating a new version, so it's safe from CI or a watch script. A publish is blocked if the file appears to contain a credential (`--allow-secrets` overrides).
@@ -416,9 +417,14 @@ buildspace pages open my-report              # open the hosted URL in a browser
 buildspace pages versions my-report          # every immutable version
 buildspace pages rollback my-report --version 2   # pointer flip, not a rewrite
 buildspace pages visibility my-report public
+buildspace pages password my-report my-agent-pw   # set a view password (private, org, or login pages)
+buildspace pages password my-report --clear       # remove the view password
+buildspace pages analytics my-report --days 7     # views, unique visitors, access methods, devices, referrers
 buildspace pages delete my-report --yes
 buildspace pages handle [<handle>]           # show or claim your creator handle
 ```
+
+Non-public pages with a password can be fetched without a BuildSpace login via the `X-Page-Password: <password>` header, `Authorization: Bearer <password>`, `?password=<password>`, or the browser password prompt. Passwords do not apply to `public` pages.
 
 Every subcommand supports `--json`. Full reference: `https://docs.buildspace.studio/docs/cli/pages`.
 
