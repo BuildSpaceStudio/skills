@@ -401,15 +401,27 @@ Full reference: `https://docs.buildspace.studio/docs/storage/standalone-buckets`
 
 ## Pages
 
-`buildspace pages` publishes a single HTML file to a hosted, gated URL under your creator handle — no project, build, or deploy required. Buildspace stores and serves the file as-is; it never generates, rewrites, or executes it.
+`buildspace pages` publishes an HTML file, or a folder with an `index.html`, to a hosted URL under your organization's handle. No project or deploy needed. Files are served as uploaded, so run any build first and publish its output.
 
 ```bash
 buildspace pages publish index.html                              # first run prompts you to claim a handle
-buildspace pages publish report.html --visibility login --open   # public | login | org | private (default: private)
+buildspace pages publish report.html --visibility login --open   # public | login | org | private (new pages: private; existing pages keep theirs)
+buildspace pages publish ./dist --slug mashup --visibility public   # a built site; add --spa for client-side routing
 buildspace pages publish notes.html --visibility private --password my-agent-pw  # optional password (non-public only)
 ```
 
-Publishing is idempotent by content — republishing unchanged bytes reports `already published (vN)` instead of creating a new version, so it's safe from CI or a watch script. A publish is blocked if the file appears to contain a credential (`--allow-secrets` overrides).
+Publishing is idempotent by content — republishing unchanged bytes reports `already published (vN)` instead of creating a new version, so it's safe from CI or a watch script. A publish is blocked if a file appears to contain a credential (`--allow-secrets` overrides).
+
+**Editing a page somebody else may have changed:** pull first, then publish from the same path.
+
+```bash
+buildspace pages pull my-report                            # my-report.html, or ./my-report/ for a folder
+buildspace pages publish my-report.html --slug my-report
+```
+
+If someone published since, the publish fails with `VERSION_CONFLICT` and says who and when. Pull their version and reapply your change. **Never add `--force` on your own**: it replaces a teammate's work, so ask the user first.
+
+**Folders on `pages.buildspace.studio`:** build with relative paths (Vite: `base: "./"`), and make the page public. Other visibilities only work for a folder on a custom domain with a password. `localStorage` and cookies are blocked there, and work on a custom domain. Limits: 500 files, 5 MB per HTML file, 10 MB per other file, 50 MB in total.
 
 ```bash
 buildspace pages list                        # your pages, visibility, version, size, views, quota
@@ -422,9 +434,17 @@ buildspace pages password my-report --clear       # remove the view password
 buildspace pages analytics my-report --days 7     # views, unique visitors, access methods, devices, referrers
 buildspace pages delete my-report --yes
 buildspace pages handle [<handle>]           # show or claim your creator handle
+buildspace pages domains list                # page domains, status, DNS records
+buildspace pages domains add '*.sites.example.com'            # every page at <slug>.sites.example.com
+buildspace pages domains add launch.example.com --page launch # one page on one domain
+buildspace pages domains verify '*.sites.example.com' --wait
+buildspace pages domains indexing '*.sites.example.com' on    # let search engines list public pages (default: off)
+buildspace pages domains remove '*.sites.example.com' --yes
 ```
 
 Non-public pages with a password can be fetched without a BuildSpace login via the `X-Page-Password: <password>` header, `Authorization: Bearer <password>`, `?password=<password>`, or the browser password prompt. Passwords do not apply to `public` pages.
+
+Custom domains are turned on per organization. On one, public pages open, pages with a password ask for it, and everything else is a 404.
 
 Every subcommand supports `--json`. Full reference: `https://docs.buildspace.studio/docs/cli/pages`.
 
@@ -438,7 +458,7 @@ buildspace config
 
 ## Confirmations (agents: read this)
 
-Destructive or live-impacting commands ask before they act: `app delete`, `app unpublish`, `app hosting disable`, `app branding publish|reset`, `app billing promos create --env prod`, `promote`, `agent reset`, `env set` (when the key already exists), `env unset`, `domains remove`, `db delete`, `db token revoke`, `pages delete`.
+Destructive or live-impacting commands ask before they act: `app delete`, `app unpublish`, `app hosting disable`, `app branding publish|reset`, `app billing promos create --env prod`, `promote`, `agent reset`, `env set` (when the key already exists), `env unset`, `domains remove`, `db delete`, `db token revoke`, `pages delete`, `pages domains remove`.
 
 - **Interactive terminal:** the CLI prompts the person (`[y/N]`, or type the name for irreversible deletes/promotes).
 - **You (non-interactive):** with no TTY, or with `--json`, the command does nothing and exits **3** with `Confirmation required: ...` (with `--json`, `{"error": ..., "code": "CONFIRMATION_REQUIRED"}` on stderr). Exit 3 means "needs a human decision", not "failed". `--json` never counts as consent.
