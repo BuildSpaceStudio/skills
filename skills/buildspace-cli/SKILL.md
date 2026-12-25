@@ -444,7 +444,9 @@ buildspace pages domains remove '*.sites.example.com' --yes
 
 Non-public pages with a password can be fetched without a BuildSpace login via the `X-Page-Password: <password>` header, `Authorization: Bearer <password>`, `?password=<password>`, or the browser password prompt. Passwords do not apply to `public` pages.
 
-Custom domains are turned on per organization. On one, public pages open, pages with a password ask for it, and everything else is a 404.
+Custom domains are turned on per organization. On one, public pages open, pages with a password ask for it, and everything else is a 404. Links between pages can use `/<handle>/<slug>` or a relative `<slug>`; both work on either address.
+
+**Broken links:** `publish` warns about links to pages or files that don't exist (`brokenLinks` in `--json`). `pages analytics <slug>` lists the ones visitors hit on the live version (`linkIssues` in `--json`). Fix these and publish again.
 
 Every subcommand supports `--json`. Full reference: `https://docs.buildspace.studio/docs/cli/pages`.
 
