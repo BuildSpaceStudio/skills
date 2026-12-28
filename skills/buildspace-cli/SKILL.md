@@ -202,6 +202,8 @@ buildspace app sleep [--json]              # sleep now instead of waiting to idl
 ```bash
 buildspace app billing status [--env dev|prod] [--json]
 buildspace app billing enable --env dev                   # requires Stripe Connect first (Studio Settings)
+buildspace app billing accounts [--json]                  # your organization's Stripe accounts and the apps using each
+buildspace app billing enable --env prod --stripe-account "Second business"   # choose the account (admins; name or acct_...)
 buildspace app billing overview [--json]                  # Stripe connection, readiness checklist, counts, recent activity
 buildspace app billing products [--all] [--env dev|prod]  # products with their prices and ids
 buildspace app billing products create --name "Pro" --amount 9.99 --interval month [--lookup-key pro-monthly]
@@ -220,6 +222,8 @@ buildspace app billing promos deactivate LAUNCH20         # or: activate, remove
 ```
 
 `products create` makes the product and its first price together. `--amount` is in major units (`9.99`); use `--amount-cents` for zero-decimal currencies like JPY. Recurring products need `--interval day|week|month|year`. Set `--lookup-key` so app code can start checkout with `createCheckout({ lookupKey })` instead of hardcoding a price id. All catalog commands accept `--app <slug>`, `--env dev|prod` (default dev) and `--json`.
+
+**Which Stripe account:** apps use the organization's default account unless `enable --stripe-account` names another. An environment that already has products, customers or payments can't switch. As an agent, don't pick an account yourself when there is more than one: ask which business the app should be paid into.
 
 **Sync needs prod billing on:** `sync` only promotes the dev catalog to production, so it fails until live Stripe is connected and `buildspace app billing enable --env prod` has run. You don't need it to use or verify the dev catalog (`products --json`).
 

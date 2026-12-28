@@ -347,8 +347,8 @@ Creates a Stripe Checkout Session on the creator's connected account.
 | `options.cancelUrl` | `string` | yes |
 | `options.priceId` | `string` | one of priceId/lookupKey |
 | `options.lookupKey` | `string` | one of priceId/lookupKey |
-| `options.userId` | `string` | for BuildSpace-authenticated users |
-| `options.appUserId` | `string` | for app-defined identities |
+| `options.userId` | `string` | one of userId/appUserId; use `session.user.id` |
+| `options.appUserId` | `string` | Buildspace's id for the user inside this app, not an id from another auth system |
 | `options.quantity` | `number` | no |
 | `options.metadata` | `Record<string, string>` | no |
 | `options.allowPromotionCodes` | `boolean` | no — shows Stripe's promotion code field; subscription prices only (SDK >= 0.7.0) |
@@ -379,7 +379,9 @@ Returns: `{ subscription: { id, status, currentPeriodEnd, cancelAtPeriodEnd } | 
 
 Same params as `getSubscription`.
 
-Returns: `{ active: boolean, subscription: { id, status, currentPeriodEnd } | null }`
+Returns: `{ active: boolean, paymentProblem: { accessEndsAt, since } | null, purchases: Array<{ priceId, lookupKey, purchasedAt }>, subscription: { id, status, currentPeriodEnd } | null }`
+
+When a renewal payment fails, `active` stays `true` for the app's grace period (7 days by default) and `paymentProblem` is set. Show a banner that opens the customer portal so the user can update their card.
 
 ## BuildspaceError
 
